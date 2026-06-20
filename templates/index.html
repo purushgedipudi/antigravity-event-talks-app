@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BigQuery Release Notes Hub & Tweet Composer</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="icon" type="image/png" href="https://img.icons8.com/color/48/google-cloud.png">
+</head>
+<body class="dark-theme">
+    <!-- Ambient Background Gradients -->
+    <div class="ambient-glow glow-1"></div>
+    <div class="ambient-glow glow-2"></div>
+
+    <div class="app-container">
+        <!-- Sidebar Navigation & Filters -->
+        <aside class="sidebar">
+            <div class="brand">
+                <img src="https://img.icons8.com/color/48/google-cloud.png" alt="Google Cloud Logo" class="brand-logo">
+                <div class="brand-text">
+                    <h1>BQ Release Notes</h1>
+                    <span class="sub-brand">Intel & Compose Hub</span>
+                </div>
+            </div>
+
+            <!-- Stats Module -->
+            <div class="stats-panel card">
+                <div class="stat-item">
+                    <span class="stat-label">Total Updates</span>
+                    <span id="stat-total" class="stat-value">0</span>
+                </div>
+                <div class="stat-divider"></div>
+                <div class="stat-grid">
+                    <div class="stat-sub-item">
+                        <span class="stat-dot dot-feature"></span>
+                        <span class="stat-sub-label">Features</span>
+                        <span id="stat-features" class="stat-sub-value">0</span>
+                    </div>
+                    <div class="stat-sub-item">
+                        <span class="stat-dot dot-announcement"></span>
+                        <span class="stat-sub-label">Announcements</span>
+                        <span id="stat-announcements" class="stat-sub-value">0</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Controls -->
+            <div class="controls card">
+                <h3>Filters & Actions</h3>
+                
+                <div class="control-group">
+                    <label for="search-input">Search Updates</label>
+                    <div class="search-wrapper">
+                        <svg class="search-icon" xmlns="http://www.w3.org/2005/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                        <input type="text" id="search-input" placeholder="Type keywords...">
+                    </div>
+                </div>
+
+                <div class="control-group">
+                    <label for="type-filter">Category</label>
+                    <select id="type-filter">
+                        <option value="all">All Types</option>
+                        <option value="Feature">Features</option>
+                        <option value="Announcement">Announcements</option>
+                        <option value="Changed">Changes</option>
+                        <option value="Deprecated">Deprecated</option>
+                        <option value="Resolved">Resolved / Fixed</option>
+                        <option value="other">Other Updates</option>
+                    </select>
+                </div>
+
+                <button id="refresh-btn" class="btn btn-primary btn-block">
+                    <svg id="refresh-spinner" class="spinner-icon" xmlns="http://www.w3.org/2005/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"></path></svg>
+                    <span>Refresh Feed</span>
+                </button>
+                <div id="last-updated-text" class="last-updated">Updating...</div>
+            </div>
+            
+            <footer class="sidebar-footer">
+                <p>BigQuery Release Notes Hub &bull; 2026</p>
+            </footer>
+        </aside>
+
+        <!-- Main Release List Panel -->
+        <main class="main-content">
+            <header class="content-header">
+                <div class="header-info">
+                    <h2>Recent Release Feed</h2>
+                    <p class="description">Select any update card to edit and share it directly on X (Twitter).</p>
+                </div>
+            </header>
+
+            <div id="loading-state" class="loading-state">
+                <div class="spinner-large"></div>
+                <p>Fetching the latest release notes from Google Cloud...</p>
+            </div>
+
+            <div id="error-state" class="error-state hidden">
+                <svg class="error-icon" xmlns="http://www.w3.org/2005/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+                <h3>Unable to Load Feed</h3>
+                <p id="error-message">Check your internet connection and try again.</p>
+                <button id="retry-btn" class="btn btn-secondary">Retry Now</button>
+            </div>
+
+            <div id="releases-list" class="releases-list hidden">
+                <!-- Cards injected by JS -->
+            </div>
+        </main>
+
+        <!-- Right Panel: X (Twitter) Composer -->
+        <aside class="composer-sidebar" id="composer-panel">
+            <div class="composer-header">
+                <svg class="x-logo" xmlns="http://www.w3.org/2005/svg" width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+                </svg>
+                <h2>Compose Tweet</h2>
+                <button id="close-composer" class="btn-close-composer">
+                    <svg xmlns="http://www.w3.org/2005/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                </button>
+            </div>
+
+            <div class="composer-empty-state" id="composer-empty">
+                <div class="pulse-icon-wrapper">
+                    <svg class="pulse-icon" xmlns="http://www.w3.org/2005/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"></path></svg>
+                </div>
+                <p>Click any release note on the feed to write a tweet about it.</p>
+            </div>
+
+            <div class="composer-body hidden" id="composer-content">
+                <!-- Selected Note Preview Info -->
+                <div class="selected-note-meta">
+                    <span id="meta-type" class="badge">Feature</span>
+                    <span id="meta-date" class="date-text">June 17, 2026</span>
+                </div>
+
+                <div class="composer-templates">
+                    <label>Choose Style Template</label>
+                    <div class="template-chips">
+                        <button class="chip active" data-template="default">Standard</button>
+                        <button class="chip" data-template="tech">Excited Tech</button>
+                        <button class="chip" data-template="bullet">Key Bullet</button>
+                        <button class="chip" data-template="short">Minimal</button>
+                    </div>
+                </div>
+
+                <div class="composer-box">
+                    <textarea id="tweet-textarea" rows="8" placeholder="What's happening?"></textarea>
+                    
+                    <div class="composer-footer">
+                        <!-- Character circular progress indicator -->
+                        <div class="char-count-wrapper">
+                            <svg class="progress-ring" width="36" height="36">
+                                <circle class="progress-ring__circle-bg" stroke="rgba(255,255,255,0.1)" stroke-width="3" fill="transparent" r="14" cx="18" cy="18"/>
+                                <circle class="progress-ring__circle" id="char-progress-ring" stroke="#4285F4" stroke-width="3" fill="transparent" r="14" cx="18" cy="18"/>
+                            </svg>
+                            <span id="char-counter" class="char-counter">280</span>
+                        </div>
+
+                        <button id="tweet-btn" class="btn btn-accent">
+                            <svg xmlns="http://www.w3.org/2005/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+                            Post to X
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Live Preview Block -->
+                <div class="tweet-preview-container">
+                    <label>X (Twitter) Feed Preview</label>
+                    <div class="x-tweet-card">
+                        <div class="x-avatar">
+                            <img src="https://img.icons8.com/color/48/google-cloud.png" alt="Google Cloud Logo">
+                        </div>
+                        <div class="x-tweet-content">
+                            <div class="x-user-info">
+                                <span class="x-name">You</span>
+                                <span class="x-handle">@yourhandle &bull; Just now</span>
+                            </div>
+                            <p class="x-text-preview" id="tweet-preview-text">Preview text goes here...</p>
+                            
+                            <!-- Card attachment simulation -->
+                            <div class="x-link-card">
+                                <div class="x-link-image">
+                                    <div class="gcp-link-logo">Google Cloud</div>
+                                </div>
+                                <div class="x-link-info">
+                                    <span class="x-link-domain">cloud.google.com</span>
+                                    <span class="x-link-title" id="preview-link-title">Google Cloud BigQuery Release Notes</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- Main JavaScript -->
+    <script src="{{ url_for('static', filename='main.js') }}"></script>
+</body>
+</html>
